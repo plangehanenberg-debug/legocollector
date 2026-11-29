@@ -660,4 +660,749 @@
         </div>
         <div class="field full">
           <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-            <input type="checkbox"
+            <input type="checkbox" id="fMinifigs" checked style="width:20px; height:20px;" />
+            Alle Minifiguren vollständig vorhanden
+          </label>
+        </div>
+        <div class="field full">
+          <label>Notizen</label>
+          <input type="text" id="fNotes" placeholder="z. B. Anleitung vorhanden, im Keller-Karton" />
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:8px;">
+        <button type="submit" class="brick-btn" style="flex:1">💾 Speichern</button>
+        <button type="button" class="brick-btn secondary hidden" id="deleteSetBtn">🗑️</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- FRIEND ADD / EDIT SHEET -->
+<div class="overlay" id="friendModal">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title" id="friendModalTitle">Freund hinzufügen</div>
+      <button class="icon-btn" onclick="closeModal('friendModal')">✕</button>
+    </div>
+    <form id="friendForm">
+      <input type="hidden" id="frId" />
+      <div class="form-grid">
+        <div class="field full">
+          <label>Name des Freundes</label>
+          <input type="text" id="frName" required placeholder="z. B. Leo" />
+        </div>
+        <div class="field">
+          <label>Anzahl Sets</label>
+          <input type="number" id="frSets" min="0" value="0" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label>Anzahl Steine</label>
+          <input type="number" id="frPieces" min="0" value="0" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label>Gesamtwert (€)</label>
+          <input type="number" id="frValue" min="0" value="0" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label>Verkaufspotenzial (€)</label>
+          <input type="number" id="frSell" min="0" value="0" inputmode="decimal" />
+        </div>
+        <div class="field full">
+          <label>Teuerstes Einzelset (€)</label>
+          <input type="number" id="frTopVal" min="0" value="0" inputmode="decimal" />
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:8px;">
+        <button type="submit" class="brick-btn" style="flex:1">💾 Speichern</button>
+        <button type="button" class="brick-btn secondary hidden" id="deleteFriendBtn">🗑️</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- SETTINGS & BACKUP SHEET -->
+<div class="overlay" id="settingsModal">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title">⚙️ Einstellungen & Backup</div>
+      <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <div class="field">
+      <label>Dein Sammler-Name</label>
+      <input type="text" id="setProfileName" placeholder="z. B. Oskar" />
+    </div>
+    <div class="field">
+      <label>Farbthema</label>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;" id="themePicker">
+        <button type="button" class="pill" data-pick-theme="classic">🧱 Classic Brick</button>
+        <button type="button" class="pill" data-pick-theme="ninjago">🐉 Ninjago Gold</button>
+        <button type="button" class="pill" data-pick-theme="minecraft">⛏️ Minecraft</button>
+        <button type="button" class="pill" data-pick-theme="slate">💎 Clean Slate</button>
+      </div>
+    </div>
+    <div class="kpi-box" style="margin:14px 0;">
+      <div class="kpi-label">Offline-Katalog Status</div>
+      <div style="font-weight:800; margin-top:4px;" id="catalogStatus">Lade Katalog...</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button type="button" class="brick-btn blue" id="exportJsonBtn">📤 Backup als JSON teilen / speichern</button>
+      <label class="brick-btn secondary" style="text-align:center;">
+        📥 Backup-JSON importieren
+        <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+      </label>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// --- 1. BUILT-IN FALLBACK CATALOG (erweitert durch optionale catalog.json) ---
+let CATALOG = {
+  "70749": ["Tempel der Anacondrai", "Ninjago", 2015, 529],
+  "71741": ["Die Gärten von Ninjago City", "Ninjago", 2021, 5685],
+  "71799": ["Die Märkte von Ninjago City", "Ninjago", 2023, 6163],
+  "71785": ["Jays Titan-Mech", "Ninjago", 2023, 794],
+  "71786": ["Zanes Eisdrache", "Ninjago", 2023, 973],
+  "71819": ["Schrein des Drachensteins", "Ninjago", 2024, 1212],
+  "71822": ["Quelldrache der Bewegung", "Ninjago", 2024, 1716],
+  "21188": ["Das Lamadorf", "Minecraft", 2022, 1252],
+  "21189": ["Das Skelettverlies", "Minecraft", 2022, 364],
+  "21246": ["Die Schlacht im Tiefen Dunkel", "Minecraft", 2023, 584],
+  "21250": ["Die Eisengolem-Festung", "Minecraft", 2023, 868],
+  "21255": ["Der Hinterhalt am Netherportal", "Minecraft", 2024, 352],
+  "21264": ["Der Enderdrache und das Endschiff", "Minecraft", 2024, 657],
+  "21275": ["Das TNT-Dschungelhaus", "Minecraft", 2025, 287],
+  "21276": ["Der Creeper", "Minecraft", 2025, 665]
+};
+let catalogSource = "Basis-Katalog (" + Object.keys(CATALOG).length + " Sets)";
+
+const THEME_COLORS = {
+  "Ninjago": "#D97706",
+  "Minecraft": "#16A34A",
+  "Technic": "#EA580C",
+  "City": "#0284C7",
+  "Star Wars": "#334155",
+  "Creator": "#7C3AED",
+  "Harry Potter": "#991B1B",
+  "Speed Champions": "#DC2626",
+  "Sonstige": "#475569"
+};
+
+const COND_FACTORS = { misb: 1.1, complete_box: 0.85, complete_no_box: 0.7, incomplete: 0.45 };
+const COND_LABELS = { misb: "OVP Neu", complete_box: "Komplett + OVP", complete_no_box: "Komplett", incomplete: "Unvollständig" };
+const THEMES_ORDER = ["classic", "ninjago", "minecraft", "slate"];
+
+// --- 2. STATE & STORAGE ---
+const STORAGE_KEY = "brickschatz_state_v1";
+let state = loadState();
+let currentTab = "cockpit";
+let filterStatus = "all";
+let leagueCat = "totalValue";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (_) {}
+  return {
+    schemaVersion: 1,
+    theme: "classic",
+    profile: { displayName: "Oskar" },
+    sets: [
+      { id: "demo1", setNumber: "21188", name: "Das Lamadorf", theme: "Minecraft", pieces: 1252, purchasePrice: 129.99, estimatedValue: 110, condition: "complete_no_box", status: "ready_to_sell", minifigsComplete: true, notes: "Komplett im Beutel", soldPrice: null },
+      { id: "demo2", setNumber: "71786", name: "Zanes Eisdrache", theme: "Ninjago", pieces: 973, purchasePrice: 99.99, estimatedValue: 85, condition: "complete_box", status: "active", minifigsComplete: true, notes: "Steht im Regal", soldPrice: null }
+    ],
+    friends: [
+      { id: "fr1", displayName: "Leo", totalSets: 14, totalPieces: 7850, totalValue: 520, sellableValue: 95, topSetVal: 120 }
+    ]
+  };
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderAll();
+}
+
+// --- 3. DYNAMIC 180x180 APPLE-TOUCH-ICON ---
+function generateAppIcon() {
+  const c = document.createElement("canvas");
+  c.width = 180; c.height = 180;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#E3000B";
+  ctx.fillRect(0, 0, 180, 180);
+  // 4 LEGO Studs
+  [[50,50],[130,50],[50,130],[130,130]].forEach(([x,y]) => {
+    ctx.beginPath(); ctx.arc(x, y+4, 24, 0, Math.PI*2);
+    ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI*2);
+    ctx.fillStyle = "#FF2A35"; ctx.fill();
+    ctx.beginPath(); ctx.arc(x-4, y-4, 18, 0, Math.PI*2);
+    ctx.fillStyle = "#E3000B"; ctx.fill();
+  });
+  ctx.fillStyle = "#FFD500";
+  ctx.font = "900 64px sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("€", 90, 94);
+  document.getElementById("appleTouchIcon").href = c.toDataURL("image/png");
+}
+
+// --- 4. LOAD OPTIONAL catalog.json ---
+async function loadExternalCatalog() {
+  try {
+    const resp = await fetch("./catalog.json");
+    if (resp.ok) {
+      const data = await resp.json();
+      CATALOG = Object.assign(CATALOG, data);
+      catalogSource = "Voll-Katalog aktiv (" + Object.keys(CATALOG).length.toLocaleString("de-DE") + " Sets offline)";
+    }
+  } catch (_) {}
+  document.getElementById("catalogStatus").textContent = catalogSource;
+}
+
+// --- 5. CALCULATIONS ---
+function getMyStats() {
+  const activeOrReady = state.sets.filter(s => s.status !== "sold");
+  const ready = state.sets.filter(s => s.status === "ready_to_sell");
+  const sold = state.sets.filter(s => s.status === "sold");
+
+  const totalValue = activeOrReady.reduce((a, s) => a + (Number(s.estimatedValue) || 0), 0);
+  const sellableValue = ready.reduce((a, s) => a + (Number(s.estimatedValue) || 0), 0);
+  const soldValue = sold.reduce((a, s) => a + (Number(s.soldPrice ?? s.estimatedValue) || 0), 0);
+  const totalPieces = activeOrReady.reduce((a, s) => a + (Number(s.pieces) || 0), 0);
+  const topSetVal = activeOrReady.reduce((m, s) => Math.max(m, Number(s.estimatedValue) || 0), 0);
+
+  return {
+    totalSets: activeOrReady.length,
+    readyCount: ready.length,
+    totalPieces,
+    totalValue,
+    sellableValue,
+    soldValue,
+    topSetVal
+  };
+}
+
+function getRank(totalValue, totalPieces) {
+  if (totalValue >= 1500 || totalPieces >= 25000) return "👑 Brick-Tycoon";
+  if (totalValue >= 800 || totalPieces >= 12000) return "🐉 Ninjago-Legende";
+  if (totalValue >= 400 || totalPieces >= 6000) return "💎 Schatz-Hüter";
+  if (totalValue >= 150 || totalPieces >= 2000) return "🛠️ Bau-Meister";
+  return "🧱 Steine-Starter";
+}
+
+function fmtEur(n) {
+  return Math.round(n).toLocaleString("de-DE") + " €";
+}
+
+// --- 6. RENDERING ---
+function renderAll() {
+  applyTheme(state.theme);
+  renderCockpit();
+  renderCollection();
+  renderLeague();
+  renderShareCard();
+}
+
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  const colors = { classic: "#E3000B", ninjago: "#111521", minecraft: "#2E8B57", slate: "#006CB7" };
+  document.getElementById("metaThemeColor").content = colors[t] || "#E3000B";
+  document.querySelectorAll("[data-pick-theme]").forEach(b => {
+    b.classList.toggle("active", b.dataset.pickTheme === t);
+  });
+}
+
+function renderCockpit() {
+  const st = getMyStats();
+  const pct = st.totalValue > 0 ? Math.round((st.sellableValue / st.totalValue) * 100) : 0;
+
+  document.getElementById("heroTotalValue").textContent = fmtEur(st.totalValue);
+  document.getElementById("heroRank").textContent = getRank(st.totalValue, st.totalPieces);
+  document.getElementById("heroSellBar").style.width = pct + "%";
+  document.getElementById("heroSellText").textContent = `${fmtEur(st.sellableValue)} verkaufsbereit (${pct} %)`;
+  document.getElementById("heroSoldText").textContent = `Erlöst: ${fmtEur(st.soldValue)}`;
+
+  document.getElementById("kpiReadyVal").textContent = fmtEur(st.sellableValue);
+  document.getElementById("kpiReadyCount").textContent = `${st.readyCount} Sets verkaufsbereit`;
+  document.getElementById("kpiPieces").textContent = st.totalPieces.toLocaleString("de-DE") + " Steine";
+  document.getElementById("kpiSetsCount").textContent = `${st.totalSets} Sets in der Sammlung`;
+
+  // Sleeping Treasures (Top 3 Active Sets by Value)
+  const sleeping = state.sets
+    .filter(s => s.status === "active")
+    .sort((a, b) => b.estimatedValue - a.estimatedValue)
+    .slice(0, 3);
+
+  const sleepEl = document.getElementById("sleepingList");
+  if (!sleeping.length) {
+    sleepEl.innerHTML = `<div style="color:var(--muted); font-size:0.9rem;">Keine aktiven Sets vorhanden.</div>`;
+  } else {
+    sleepEl.innerHTML = sleeping.map(s => `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px; background:var(--surface-2); border-radius:12px;">
+        <div style="min-width:0;">
+          <div style="font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.name)}</div>
+          <div style="font-size:0.8rem; color:var(--muted);">#${esc(s.setNumber)} · ${fmtEur(s.estimatedValue)}</div>
+        </div>
+        <button class="brick-btn sm green" onclick="quickSetStatus('${s.id}','ready_to_sell')">Freigeben</button>
+      </div>
+    `).join("");
+  }
+
+  // Theme Breakdown
+  const byTheme = {};
+  state.sets.filter(s => s.status !== "sold").forEach(s => {
+    byTheme[s.theme] = (byTheme[s.theme] || 0) + (Number(s.estimatedValue) || 0);
+  });
+  const sortedThemes = Object.entries(byTheme).sort((a, b) => b[1] - a[1]);
+  const maxVal = sortedThemes[0]?.[1] || 1;
+  document.getElementById("themeBreakdown").innerHTML = sortedThemes.length ? sortedThemes.map(([th, val]) => `
+    <div>
+      <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:800; margin-bottom:4px;">
+        <span>${esc(th)}</span><span>${fmtEur(val)}</span>
+      </div>
+      <div style="height:10px; background:var(--surface-2); border-radius:99px; overflow:hidden;">
+        <div style="height:100%; width:${Math.round((val/maxVal)*100)}%; background:${THEME_COLORS[th] || '#475569'}; border-radius:99px;"></div>
+      </div>
+    </div>
+  `).join("") : `<div style="color:var(--muted); font-size:0.9rem;">Füge dein erstes Set hinzu!</div>`;
+}
+
+function renderCollection() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const thFilter = document.getElementById("themeFilter").value;
+
+  // Populate theme dropdown
+  const themes = [...new Set(state.sets.map(s => s.theme))].sort();
+  const tfEl = document.getElementById("themeFilter");
+  const prev = tfEl.value;
+  tfEl.innerHTML = `<option value="all">Alle Themen</option>` + themes.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+  tfEl.value = themes.includes(prev) ? prev : "all";
+
+  const list = state.sets.filter(s => {
+    if (filterStatus !== "all" && s.status !== filterStatus) return false;
+    if (tfEl.value !== "all" && s.theme !== tfEl.value) return false;
+    if (q && !(s.name.toLowerCase().includes(q) || s.setNumber.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  const grid = document.getElementById("setsGrid");
+  if (!list.length) {
+    grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">Keine Sets gefunden. Tippe auf „＋ Neues Set“, um zu starten!</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(s => {
+    const col = THEME_COLORS[s.theme] || "#475569";
+    const stClass = s.status === "ready_to_sell" ? "st-ready" : s.status === "sold" ? "st-sold" : "st-active";
+    const stLabel = s.status === "ready_to_sell" ? "🏷️ Verkaufsbereit" : s.status === "sold" ? "✅ Verkauft" : "🎮 Aktiv";
+    const nextSt = s.status === "active" ? "ready_to_sell" : "active";
+    return `
+      <div class="set-card" onclick="openEditSet('${s.id}')">
+        <div class="set-stripe" style="background:${col}">
+          <span>${esc(s.theme)}</span>
+          <span>#${esc(s.setNumber)}</span>
+        </div>
+        <div class="set-body">
+          <div class="set-title">${esc(s.name)}</div>
+          <div class="set-meta">
+            <span>🧱 ${Number(s.pieces).toLocaleString("de-DE")} Teile</span>
+            <span>${COND_LABELS[s.condition] || ""}</span>
+            ${s.minifigsComplete ? "<span>🧍 Komplett</span>" : ""}
+          </div>
+          <div class="set-footer">
+            <div class="price-tag">${fmtEur(s.status === "sold" ? (s.soldPrice ?? s.estimatedValue) : s.estimatedValue)}</div>
+            <button class="status-chip ${stClass}" onclick="event.stopPropagation(); quickSetStatus('${s.id}','${nextSt}')">${stLabel}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderLeague() {
+  const me = getMyStats();
+  const entries = [
+    { id: "me", isMe: true, displayName: state.profile.displayName || "Du", ...me },
+    ...state.friends.map(f => ({ ...f, isMe: false }))
+  ];
+  entries.sort((a, b) => (Number(b[leagueCat]) || 0) - (Number(a[leagueCat]) || 0));
+
+  const fmtVal = (v) => {
+    if (leagueCat === "totalPieces") return Number(v).toLocaleString("de-DE") + " Steine";
+    if (leagueCat === "totalSets") return v + " Sets";
+    return fmtEur(v);
+  };
+
+  const p = [entries[1], entries[0], entries[2]];
+  const medals = ["🥈", "🥇", "🥉"];
+  const cls = ["podium-2", "podium-1", "podium-3"];
+  document.getElementById("leaguePodium").innerHTML = p.map((e, i) => e ? `
+    <div class="podium-step ${cls[i]}">
+      <div style="font-size:1.4rem;">${medals[i]}</div>
+      <div style="font-weight:900; margin-top:4px;">${esc(e.displayName)}</div>
+      <div style="font-size:0.85rem; color:var(--muted); font-weight:700;">${fmtVal(e[leagueCat])}</div>
+    </div>
+  ` : `<div></div>`).join("");
+
+  document.getElementById("leagueList").innerHTML = entries.map((e, idx) => `
+    <div class="rank-row ${e.isMe ? 'me' : ''}" ${e.isMe ? '' : `onclick="openEditFriend('${e.id}')" style="cursor:pointer;"`}>
+      <span>${idx + 1}. ${esc(e.displayName)} ${e.isMe ? "(Du)" : ""}</span>
+      <span>${fmtVal(e[leagueCat])}</span>
+    </div>
+  `).join("");
+}
+
+function renderShareCard() {
+  const c = document.getElementById("shareCanvas");
+  const ctx = c.getContext("2d");
+  const st = getMyStats();
+  const cs = getComputedStyle(document.documentElement);
+  const bg = cs.getPropertyValue("--primary").trim() || "#E3000B";
+  const dark = cs.getPropertyValue("--primary-dark").trim() || "#A80008";
+
+  const grad = ctx.createLinearGradient(0, 0, 720, 440);
+  grad.addColorStop(0, bg); grad.addColorStop(1, dark);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 720, 440);
+
+  // Studs
+  ctx.fillStyle = "rgba(255,255,255,0.08)";
+  for (let x = 30; x < 720; x += 60) {
+    for (let y = 30; y < 440; y += 60) {
+      ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "900 34px sans-serif";
+  ctx.fillText("🧱 BRICKSCHATZ · " + (state.profile.displayName || "Sammler").toUpperCase(), 40, 72);
+
+  ctx.font = "800 24px sans-serif";
+  ctx.fillStyle = "rgba(255,255,255,0.88)";
+  ctx.fillText(getRank(st.totalValue, st.totalPieces), 40, 114);
+
+  const boxes = [
+    ["GESAMTWERT", fmtEur(st.totalValue)],
+    ["VERKAUFSPOTENZIAL", fmtEur(st.sellableValue)],
+    ["STEINE", st.totalPieces.toLocaleString("de-DE")],
+    ["TEUERSTES SET", fmtEur(st.topSetVal)]
+  ];
+  boxes.forEach(([lbl, val], i) => {
+    const bx = 40 + (i % 2) * 330;
+    const by = 155 + Math.floor(i / 2) * 125;
+    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    ctx.beginPath(); ctx.roundRect(bx, by, 310, 105, 18); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    ctx.font = "700 18px sans-serif";
+    ctx.fillText(lbl, bx + 20, by + 36);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "900 36px sans-serif";
+    ctx.fillText(val, bx + 20, by + 82);
+  });
+}
+
+// --- 7. ACTIONS & MODALS ---
+function switchTab(tab) {
+  currentTab = tab;
+  ["cockpit", "collection", "friends"].forEach(t => {
+    document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+  });
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  const titles = { cockpit: "Schatzkammer", collection: "Sammlung", friends: "Freunde-Liga" };
+  document.getElementById("pageTitle").textContent = titles[tab];
+  if (tab === "friends") renderShareCard();
+}
+
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function quickSetStatus(id, newStatus) {
+  const s = state.sets.find(x => x.id === id);
+  if (!s) return;
+  s.status = newStatus;
+  saveState();
+  showToast(newStatus === "ready_to_sell" ? "🏷️ Als verkaufsbereit markiert!" : "🎮 Wieder aktiv!");
+}
+
+function updatePriceLinks(num) {
+  const wrap = document.getElementById("priceLinks");
+  const clean = (num || "").trim();
+  if (!clean) { wrap.innerHTML = ""; return; }
+  wrap.innerHTML = `
+    <a class="price-link" target="_blank" rel="noopener" href="https://www.bricklink.com/v2/catalog/catalogitem.page?S=${encodeURIComponent(clean)}-1#T=P">🔍 BrickLink Preise</a>
+    <a class="price-link" target="_blank" rel="noopener" href="https://www.ebay.de/sch/i.html?_nkw=LEGO+${encodeURIComponent(clean)}&LH_Sold=1&LH_Complete=1">💶 eBay Verkauft</a>
+  `;
+}
+
+function doLookup() {
+  const num = document.getElementById("fNumber").value.trim();
+  const badge = document.getElementById("lookupBadge");
+  updatePriceLinks(num);
+  if (CATALOG[num]) {
+    const [name, theme, year, parts] = CATALOG[num];
+    document.getElementById("fName").value = name;
+    document.getElementById("fPieces").value = parts;
+    const sel = document.getElementById("fTheme");
+    const opt = [...sel.options].find(o => o.value.toLowerCase() === theme.toLowerCase());
+    sel.value = opt ? opt.value : "Sonstige";
+    badge.textContent = `✅ Gefunden: ${name} (${year}, ${parts} Teile)`;
+    badge.className = "lookup-badge ok";
+  } else {
+    badge.textContent = "ℹ️ Nicht im Offline-Katalog – bitte Name & Teile manuell eintragen.";
+    badge.className = "lookup-badge";
+    badge.style.display = "block";
+  }
+}
+
+function openAddSet() {
+  document.getElementById("setForm").reset();
+  document.getElementById("fId").value = "";
+  document.getElementById("setModalTitle").textContent = "Neues LEGO-Set";
+  document.getElementById("deleteSetBtn").classList.add("hidden");
+  document.getElementById("soldPriceWrap").style.display = "none";
+  document.getElementById("lookupBadge").style.display = "none";
+  updatePriceLinks("");
+  openModal("setModal");
+}
+
+function openEditSet(id) {
+  const s = state.sets.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById("fId").value = s.id;
+  document.getElementById("fNumber").value = s.setNumber;
+  document.getElementById("fName").value = s.name;
+  document.getElementById("fTheme").value = s.theme;
+  document.getElementById("fPieces").value = s.pieces;
+  document.getElementById("fPurchase").value = s.purchasePrice || "";
+  document.getElementById("fCondition").value = s.condition;
+  document.getElementById("fValue").value = s.estimatedValue;
+  document.getElementById("fStatus").value = s.status;
+  document.getElementById("fSoldPrice").value = s.soldPrice || "";
+  document.getElementById("soldPriceWrap").style.display = s.status === "sold" ? "flex" : "none";
+  document.getElementById("fMinifigs").checked = !!s.minifigsComplete;
+  document.getElementById("fNotes").value = s.notes || "";
+  document.getElementById("setModalTitle").textContent = "Set bearbeiten";
+  document.getElementById("deleteSetBtn").classList.remove("hidden");
+  document.getElementById("lookupBadge").style.display = "none";
+  updatePriceLinks(s.setNumber);
+  openModal("setModal");
+}
+
+function openAddFriend() {
+  document.getElementById("friendForm").reset();
+  document.getElementById("frId").value = "";
+  document.getElementById("friendModalTitle").textContent = "Freund hinzufügen";
+  document.getElementById("deleteFriendBtn").classList.add("hidden");
+  openModal("friendModal");
+}
+
+function openEditFriend(id) {
+  const f = state.friends.find(x => x.id === id);
+  if (!f) return;
+  document.getElementById("frId").value = f.id;
+  document.getElementById("frName").value = f.displayName;
+  document.getElementById("frSets").value = f.totalSets;
+  document.getElementById("frPieces").value = f.totalPieces;
+  document.getElementById("frValue").value = f.totalValue;
+  document.getElementById("frSell").value = f.sellableValue;
+  document.getElementById("frTopVal").value = f.topSetVal;
+  document.getElementById("friendModalTitle").textContent = "Freund bearbeiten";
+  document.getElementById("deleteFriendBtn").classList.remove("hidden");
+  openModal("friendModal");
+}
+
+// --- 8. EXPORT / IMPORT & SHARE ---
+async function exportJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const file = new File([blob], `brickschatz-backup-${new Date().toISOString().slice(0,10)}.json`, { type: "application/json" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "BrickSchatz Backup" }); return; } catch (_) {}
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = file.name; a.click();
+  URL.revokeObjectURL(url);
+  showToast("💾 Backup heruntergeladen!");
+}
+
+async function shareStatCard() {
+  const c = document.getElementById("shareCanvas");
+  c.toBlob(async (blob) => {
+    const file = new File([blob], "brickschatz-stats.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "Mein BrickSchatz" }); return; } catch (_) {}
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "brickschatz-stats.png"; a.click();
+    URL.revokeObjectURL(url);
+    showToast("📸 Statistik-Karte gespeichert!");
+  }, "image/png");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function esc(str) {
+  return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+// --- 9. SWIPE-DOWN TO CLOSE SHEETS (iOS) ---
+document.querySelectorAll(".sheet").forEach(sheet => {
+  let startY = 0;
+  sheet.addEventListener("touchstart", e => {
+    if (sheet.scrollTop === 0) startY = e.touches[0].clientY;
+  }, { passive: true });
+  sheet.addEventListener("touchend", e => {
+    if (startY && e.changedTouches[0].clientY - startY > 90 && window.innerWidth < 900) {
+      sheet.closest(".overlay").classList.remove("open");
+    }
+    startY = 0;
+  }, { passive: true });
+});
+
+// --- 10. EVENT LISTENERS ---
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+document.getElementById("mobileAddBtn").addEventListener("click", openAddSet);
+document.getElementById("sidebarAddBtn").addEventListener("click", openAddSet);
+document.getElementById("addFriendBtn").addEventListener("click", openAddFriend);
+document.getElementById("lookupBtn").addEventListener("click", doLookup);
+document.getElementById("fNumber").addEventListener("input", e => updatePriceLinks(e.target.value));
+document.getElementById("fStatus").addEventListener("change", e => {
+  document.getElementById("soldPriceWrap").style.display = e.target.value === "sold" ? "flex" : "none";
+});
+document.getElementById("calcValueBtn").addEventListener("click", () => {
+  const p = Number(document.getElementById("fPurchase").value);
+  const f = COND_FACTORS[document.getElementById("fCondition").value] || 0.7;
+  if (p > 0) document.getElementById("fValue").value = Math.round(p * f);
+  else showToast("Bitte zuerst Kaufpreis / UVP eingeben");
+});
+
+document.getElementById("setForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const id = document.getElementById("fId").value || "set_" + Date.now();
+  const obj = {
+    id,
+    setNumber: document.getElementById("fNumber").value.trim(),
+    name: document.getElementById("fName").value.trim(),
+    theme: document.getElementById("fTheme").value,
+    pieces: Number(document.getElementById("fPieces").value) || 0,
+    purchasePrice: Number(document.getElementById("fPurchase").value) || 0,
+    condition: document.getElementById("fCondition").value,
+    estimatedValue: Number(document.getElementById("fValue").value) || 0,
+    status: document.getElementById("fStatus").value,
+    soldPrice: document.getElementById("fSoldPrice").value ? Number(document.getElementById("fSoldPrice").value) : null,
+    minifigsComplete: document.getElementById("fMinifigs").checked,
+    notes: document.getElementById("fNotes").value.trim()
+  };
+  const idx = state.sets.findIndex(x => x.id === id);
+  if (idx >= 0) state.sets[idx] = obj; else state.sets.unshift(obj);
+  saveState();
+  closeModal("setModal");
+  showToast("✅ Set gespeichert!");
+});
+
+document.getElementById("deleteSetBtn").addEventListener("click", () => {
+  const id = document.getElementById("fId").value;
+  state.sets = state.sets.filter(x => x.id !== id);
+  saveState(); closeModal("setModal"); showToast("🗑️ Set gelöscht");
+});
+
+document.getElementById("friendForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const id = document.getElementById("frId").value || "fr_" + Date.now();
+  const obj = {
+    id,
+    displayName: document.getElementById("frName").value.trim(),
+    totalSets: Number(document.getElementById("frSets").value) || 0,
+    totalPieces: Number(document.getElementById("frPieces").value) || 0,
+    totalValue: Number(document.getElementById("frValue").value) || 0,
+    sellableValue: Number(document.getElementById("frSell").value) || 0,
+    topSetVal: Number(document.getElementById("frTopVal").value) || 0
+  };
+  const idx = state.friends.findIndex(x => x.id === id);
+  if (idx >= 0) state.friends[idx] = obj; else state.friends.push(obj);
+  saveState(); closeModal("friendModal"); showToast("🤝 Freund gespeichert!");
+});
+
+document.getElementById("deleteFriendBtn").addEventListener("click", () => {
+  const id = document.getElementById("frId").value;
+  state.friends = state.friends.filter(x => x.id !== id);
+  saveState(); closeModal("friendModal"); showToast("🗑️ Freund entfernt");
+});
+
+document.getElementById("statusPills").addEventListener("click", e => {
+  if (!e.target.dataset.status) return;
+  filterStatus = e.target.dataset.status;
+  document.querySelectorAll("#statusPills .pill").forEach(p => p.classList.toggle("active", p.dataset.status === filterStatus));
+  renderCollection();
+});
+document.getElementById("searchInput").addEventListener("input", renderCollection);
+document.getElementById("themeFilter").addEventListener("change", renderCollection);
+
+document.getElementById("leaguePills").addEventListener("click", e => {
+  if (!e.target.dataset.cat) return;
+  leagueCat = e.target.dataset.cat;
+  document.querySelectorAll("#leaguePills .pill").forEach(p => p.classList.toggle("active", p.dataset.cat === leagueCat));
+  renderLeague();
+});
+
+document.getElementById("themeCycleBtn").addEventListener("click", () => {
+  const next = THEMES_ORDER[(THEMES_ORDER.indexOf(state.theme) + 1) % THEMES_ORDER.length];
+  state.theme = next; saveState();
+});
+
+const openSettings = () => {
+  document.getElementById("setProfileName").value = state.profile.displayName || "";
+  openModal("settingsModal");
+};
+document.getElementById("settingsBtn").addEventListener("click", openSettings);
+document.getElementById("sidebarSettingsBtn").addEventListener("click", openSettings);
+document.getElementById("setProfileName").addEventListener("change", e => {
+  state.profile.displayName = e.target.value.trim() || "Sammler";
+  saveState();
+});
+document.getElementById("themePicker").addEventListener("click", e => {
+  if (!e.target.dataset.pickTheme) return;
+  state.theme = e.target.dataset.pickTheme;
+  saveState();
+});
+
+document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
+document.getElementById("shareCardBtn").addEventListener("click", shareStatCard);
+document.getElementById("importJsonInput").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (Array.isArray(parsed.sets)) {
+        state = parsed; saveState(); closeModal("settingsModal"); showToast("✅ Backup geladen!");
+      }
+    } catch (_) { showToast("❌ Ungültige JSON-Datei"); }
+  };
+  reader.readAsText(file);
+});
+
+document.querySelectorAll(".overlay").forEach(ov => {
+  ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); });
+});
+
+// --- 11. INIT & SERVICE WORKER ---
+generateAppIcon();
+renderAll();
+loadExternalCatalog();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
