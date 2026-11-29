@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="classic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BrickSchatz" />
+  <meta name="theme-color" content="#E3000B" id="metaThemeColor" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" id="appleTouchIcon" href="" />
+  <title>BrickSchatz – LEGO Sammlungs- & Wert-Tracker</title>
+  <style>
+    :root {
+      --font: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --sidebar-w: 248px;
+      --tabbar-h: 72px;
+      --shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+
+    /* Themes */
+    [data-theme="classic"] {
+      --bg: #F6F3EC;
+      --surface: #FFFFFF;
+      --surface-2: #EFEAE0;
+      --text: #1E1E24;
+      --muted: #666572;
+      --border: #E2DCD0;
+      --primary: #E3000B;
+      --primary-dark: #A80008;
+      --accent: #FFD500;
+      --accent-dark: #C9A400;
+      --accent-text: #1E1E24;
+      --blue: #006CB7;
+      --blue-dark: #004C82;
+      --green: #00A650;
+      --green-dark: #007A3B;
+      --stud-color: rgba(0, 0, 0, 0.045);
+    }
+    [data-theme="ninjago"] {
+      --bg: #111521;
+      --surface: #1B2133;
+      --surface-2: #242C44;
+      --text: #F7F8FC;
+      --muted: #9BA5C0;
+      --border: #2D3754;
+      --primary: #F2B705;
+      --primary-dark: #B58600;
+      --accent: #E02424;
+      --accent-dark: #9B1616;
+      --accent-text: #FFFFFF;
+      --blue: #3B82F6;
+      --blue-dark: #1D4ED8;
+      --green: #10B981;
+      --green-dark: #047857;
+      --stud-color: rgba(255, 255, 255, 0.04);
+    }
+    [data-theme="minecraft"] {
+      --bg: #EEF4EE;
+      --surface: #FFFFFF;
+      --surface-2: #E0ECE0;
+      --text: #1D261F;
+      --muted: #56685A;
+      --border: #C9DCCB;
+      --primary: #2E8B57;
+      --primary-dark: #1F613C;
+      --accent: #8B5A2B;
+      --accent-dark: #5E3B1B;
+      --accent-text: #FFFFFF;
+      --blue: #2563EB;
+      --blue-dark: #1D4ED8;
+      --green: #16A34A;
+      --green-dark: #15803D;
+      --stud-color: rgba(46, 139, 87, 0.06);
+    }
+    [data-theme="slate"] {
+      --bg: #F2F4F8;
+      --surface: #FFFFFF;
+      --surface-2: #E6EAF2;
+      --text: #18202C;
+      --muted: #5C6B80;
+      --border: #D5DCE8;
+      --primary: #006CB7;
+      --primary-dark: #004C82;
+      --accent: #F59E0B;
+      --accent-dark: #B45309;
+      --accent-text: #18202C;
+      --blue: #006CB7;
+      --blue-dark: #004C82;
+      --green: #059669;
+      --green-dark: #047857;
+      --stud-color: rgba(0, 0, 0, 0.035);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* LEGO Stud Pattern */
+    .stud-bg {
+      background-image: radial-gradient(circle at 12px 12px, var(--stud-color) 5px, transparent 5.5px);
+      background-size: 24px 24px;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Sidebar (Tablet Landscape >= 900px) */
+    .sidebar {
+      display: none;
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: calc(var(--safe-top) + 20px) 16px calc(var(--safe-bottom) + 20px);
+      flex-direction: column;
+      gap: 12px;
+      z-index: 20;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      padding: 4px 6px 14px;
+      font-weight: 900; font-size: 1.35rem; letter-spacing: -0.02em;
+    }
+    .brand-brick {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center;
+      border-bottom: 4px solid var(--primary-dark);
+      font-size: 1.1rem;
+    }
+    .nav-btn {
+      display: flex; align-items: center; gap: 12px;
+      width: 100%; padding: 13px 14px;
+      border: none; border-radius: var(--radius-sm);
+      background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 1rem; font-weight: 700;
+      cursor: pointer; text-align: left; transition: 0.15s;
+    }
+    .nav-btn.active {
+      background: var(--surface-2); color: var(--text);
+      box-shadow: inset 4px 0 0 var(--primary);
+    }
+    .sidebar-spacer { flex: 1; }
+
+    /* Main Content */
+    .main-area {
+      flex: 1; display: flex; flex-direction: column;
+      height: 100%; overflow: hidden; position: relative;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: calc(var(--safe-top) + 12px) 18px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .topbar-title {
+      font-size: 1.25rem; font-weight: 900; display: flex; align-items: center; gap: 8px;
+    }
+    .topbar-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-size: 1.15rem; cursor: pointer;
+      display: grid; place-items: center;
+    }
+
+    .scroll-view {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 18px 18px calc(var(--tabbar-h) + var(--safe-bottom) + 24px);
+    }
+
+    /* Tactile 3D Brick Buttons */
+    .brick-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 18px; border: none; border-radius: 14px;
+      background: var(--primary); color: #fff;
+      border-bottom: 4px solid var(--primary-dark);
+      font-family: inherit; font-size: 0.98rem; font-weight: 800;
+      cursor: pointer; transition: transform 0.08s, border-bottom-width 0.08s;
+      user-select: none;
+    }
+    [data-theme="ninjago"] .brick-btn { color: #111521; }
+    .brick-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .brick-btn.secondary {
+      background: var(--surface-2); color: var(--text);
+      border-bottom: 4px solid var(--border);
+    }
+    .brick-btn.green {
+      background: var(--green); color: #fff;
+      border-bottom: 4px solid var(--green-dark);
+    }
+    .brick-btn.blue {
+      background: var(--blue); color: #fff;
+      border-bottom: 4px solid var(--blue-dark);
+    }
+    .brick-btn.sm { padding: 8px 12px; font-size: 0.85rem; border-radius: 10px; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .bento-grid {
+      display: grid; grid-template-columns: 1fr; gap: 16px;
+    }
+    .kpi-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px;
+    }
+    .kpi-box {
+      background: var(--surface-2); border-radius: var(--radius-sm);
+      padding: 14px; border: 1px solid var(--border);
+    }
+    .kpi-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 1.55rem; font-weight: 900; margin-top: 4px; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    /* Treasure Hero */
+    .hero-card {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff; border: none; position: relative; overflow: hidden;
+    }
+    [data-theme="ninjago"] .hero-card { color: #111521; }
+    .hero-card .kpi-label { color: rgba(255,255,255,0.85); }
+    [data-theme="ninjago"] .hero-card .kpi-label { color: rgba(17,21,33,0.75); }
+    .hero-big { font-size: 2.35rem; font-weight: 900; letter-spacing: -0.03em; margin: 4px 0; }
+    .rank-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.22); backdrop-filter: blur(6px);
+      padding: 6px 12px; border-radius: 999px; font-weight: 800; font-size: 0.88rem;
+      margin-top: 8px;
+    }
+    .progress-track {
+      height: 14px; background: rgba(0,0,0,0.22); border-radius: 999px;
+      overflow: hidden; margin-top: 14px;
+    }
+    .progress-fill {
+      height: 100%; background: var(--accent); border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center;
+    }
+    .search-input {
+      flex: 1; min-width: 180px; padding: 11px 14px;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 0.95rem;
+    }
+    .pill {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted);
+      font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    [data-theme="ninjago"] .pill.active { color: #111521; }
+
+    /* Set Grid */
+    .sets-grid {
+      display: grid; grid-template-columns: 1fr; gap: 14px;
+    }
+    .set-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      box-shadow: var(--shadow); display: flex; flex-direction: column;
+      cursor: pointer; transition: transform 0.12s;
+    }
+    .set-card:active { transform: scale(0.985); }
+    .set-stripe {
+      padding: 8px 14px; font-size: 0.78rem; font-weight: 800;
+      display: flex; justify-content: space-between; align-items: center;
+      color: #fff; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .set-body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .set-title { font-size: 1.05rem; font-weight: 800; line-height: 1.25; }
+    .set-meta { font-size: 0.84rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; }
+    .set-footer {
+      margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .price-tag { font-size: 1.2rem; font-weight: 900; }
+    .status-chip {
+      padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      border: none; cursor: pointer; font-family: inherit;
+    }
+    .st-active { background: var(--surface-2); color: var(--text); }
+    .st-ready { background: #DCFCE7; color: #166534; }
+    .st-sold { background: #FEF3C7; color: #92400E; }
+
+    /* Friends League */
+    .league-split { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .podium {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+      align-items: end; margin: 16px 0; text-align: center;
+    }
+    .podium-step {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px 14px 8px 8px; padding: 12px 8px;
+    }
+    .podium-1 { border-top: 5px solid #F59E0B; padding-top: 18px; }
+    .podium-2 { border-top: 5px solid #94A3B8; }
+    .podium-3 { border-top: 5px solid #B45309; }
+    .rank-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-radius: 12px; background: var(--surface-2);
+      margin-bottom: 8px; font-weight: 700;
+    }
+    .rank-row.me { border: 2px solid var(--primary); }
+    .share-canvas-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    #shareCanvas {
+      width: 100%; max-width: 360px; height: auto;
+      border-radius: 16px; box-shadow: var(--shadow);
+    }
+
+    /* Bottom Tab Bar (Portrait / Mobile) */
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      height: calc(var(--tabbar-h) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-around;
+      z-index: 30;
+    }
+    .tab-item {
+      flex: 1; height: 100%; border: none; background: transparent;
+      color: var(--muted); font-family: inherit; font-size: 0.74rem; font-weight: 800;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      cursor: pointer;
+    }
+    .tab-item.active { color: var(--primary); }
+    .tab-item span.ico { font-size: 1.35rem; }
+    .fab-add {
+      width: 54px; height: 54px; border-radius: 16px;
+      background: var(--primary); color: #fff;
+      border: none; border-bottom: 4px solid var(--primary-dark);
+      font-size: 1.7rem; font-weight: 900; cursor: pointer;
+      display: grid; place-items: center; margin-top: -18px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    }
+    [data-theme="ninjago"] .fab-add { color: #111521; }
+
+    /* Bottom Sheet (Mobile/Portrait) & Right Drawer (Tablet Landscape) */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(3px); z-index: 50;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .overlay.open { opacity: 1; pointer-events: auto; }
+    .sheet {
+      width: 100%; max-width: 560px; max-height: 90dvh;
+      background: var(--surface); border-radius: 24px 24px 0 0;
+      padding: 12px 20px calc(var(--safe-bottom) + 20px);
+      overflow-y: auto; transform: translateY(100%); transition: transform 0.25s cubic-bezier(.2,.8,.2,1);
+    }
+    .overlay.open .sheet { transform: translateY(0); }
+    .sheet-handle {
+      width: 44px; height: 5px; border-radius: 99px;
+      background: var(--border); margin: 0 auto 14px;
+    }
+    .sheet-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .sheet-title { font-size: 1.2rem; font-weight: 900; }
+
+    /* Form Controls */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.82rem; font-weight: 800; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text);
+      font-family: inherit; font-size: 0.96rem; font-weight: 600;
+    }
+    .lookup-row { display: flex; gap: 8px; }
+    .lookup-row input { flex: 1; }
+    .lookup-badge {
+      font-size: 0.8rem; font-weight: 700; padding: 6px 10px;
+      border-radius: 8px; background: var(--surface-2); color: var(--muted);
+      margin-top: 4px; display: none;
+    }
+    .lookup-badge.ok { display: block; background: #DCFCE7; color: #166534; }
+    .price-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .price-link {
+      font-size: 0.8rem; font-weight: 800; text-decoration: none;
+      padding: 6px 10px; border-radius: 8px;
+      background: var(--surface-2); color: var(--blue); border: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: calc(var(--safe-top) + 14px); left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--text); color: var(--bg);
+      padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 0.9rem;
+      z-index: 100; transition: transform 0.25s; pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Tablet Portrait (>= 640px) */
+    @media (min-width: 640px) {
+      .sets-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Tablet Landscape (>= 900px) */
+    @media (min-width: 900px) {
+      .sidebar { display: flex; }
+      .tabbar { display: none; }
+      .topbar .mobile-only { display: none; }
+      .scroll-view { padding: 24px 28px 32px; }
+      .bento-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+      .sets-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+      .league-split { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+      /* Slide-over Drawer on Right */
+      .overlay { align-items: stretch; justify-content: flex-end; }
+      .sheet {
+        max-width: 440px; max-height: 100dvh; height: 100dvh;
+        border-radius: 24px 0 0 24px;
+        transform: translateX(100%);
+        padding: calc(var(--safe-top) + 20px) 24px 24px;
+      }
+      .overlay.open .sheet { transform: translateX(0); }
+      .sheet-handle { display: none; }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="stud-bg">
+
+<div class="app-shell">
+  <!-- Tablet Landscape Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-brick">🧱</div>
+      <span>BrickSchatz</span>
+    </div>
+    <button class="nav-btn active" data-tab="cockpit">🏆 Schatzkammer</button>
+    <button class="nav-btn" data-tab="collection">📦 Sammlung</button>
+    <button class="nav-btn" data-tab="friends">🤝 Freunde-Liga</button>
+    <div style="margin-top: 10px;">
+      <button class="brick-btn" style="width:100%" id="sidebarAddBtn">＋ Neues Set</button>
+    </div>
+    <div class="sidebar-spacer"></div>
+    <button class="nav-btn" id="sidebarSettingsBtn">⚙️ Einstellungen & Backup</button>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span class="mobile-only">🧱</span>
+        <span id="pageTitle">Schatzkammer</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeCycleBtn" title="Farbthema wechseln">🎨</button>
+        <button class="icon-btn" id="settingsBtn" title="Einstellungen & Backup">⚙️</button>
+      </div>
+    </header>
+
+    <main class="scroll-view">
+      <!-- TAB 1: COCKPIT -->
+      <section id="tab-cockpit">
+        <div class="bento-grid">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="card hero-card stud-bg">
+              <div class="kpi-label">Dein LEGO-Schatz (Gesamtwert)</div>
+              <div class="hero-big" id="heroTotalValue">0 €</div>
+              <div class="rank-pill" id="heroRank">🧱 Steine-Starter</div>
+              <div class="progress-track">
+                <div class="progress-fill" id="heroSellBar" style="width:0%"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:800; margin-top:8px;">
+                <span id="heroSellText">0 € verkaufsbereit (0 %)</span>
+                <span id="heroSoldText">Erlöst: 0 €</span>
+              </div>
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi-box">
+                <div class="kpi-label">Sofort-Budget</div>
+                <div class="kpi-val" style="color:var(--green)" id="kpiReadyVal">0 €</div>
+                <div class="kpi-sub" id="kpiReadyCount">0 Sets verkaufsbereit</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Sammlung</div>
+                <div class="kpi-val" id="kpiPieces">0</div>
+                <div class="kpi-sub" id="kpiSetsCount">0 Sets aktiv</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="card">
+              <div style="font-weight:900; font-size:1.05rem; margin-bottom:4px;">💤 Schlafende Schätze</div>
+              <div style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
+                Deine wertvollsten aktiven Sets – spielst du noch damit oder steckt hier neues Budget drin?
+              </div>
+              <div id="sleepingList" style="display:flex; flex-direction:column; gap:10px;"></div>
+            </div>
+
+            <div class="card">
+              <div style="font-weight:900; font-size:1.05rem; margin-bottom:10px;">🌍 Deine Themenwelten</div>
+              <div id="themeBreakdown" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: COLLECTION -->
+      <section id="tab-collection" class="hidden">
+        <div class="filter-bar">
+          <input type="search" class="search-input" id="searchInput" placeholder="Set-Nr. oder Name suchen..." />
+          <select class="pill" id="themeFilter">
+            <option value="all">Alle Themen</option>
+          </select>
+        </div>
+        <div class="filter-bar" id="statusPills">
+          <button class="pill active" data-status="all">Alle</button>
+          <button class="pill" data-status="active">Aktiv</button>
+          <button class="pill" data-status="ready_to_sell">Verkaufsbereit</button>
+          <button class="pill" data-status="sold">Verkauft</button>
+        </div>
+        <div class="sets-grid" id="setsGrid"></div>
+      </section>
+
+      <!-- TAB 3: FRIENDS LEAGUE -->
+      <section id="tab-friends" class="hidden">
+        <div class="filter-bar" id="leaguePills">
+          <button class="pill active" data-cat="totalValue">💰 Gesamtwert</button>
+          <button class="pill" data-cat="sellableValue">🏷️ Verkaufspotenzial</button>
+          <button class="pill" data-cat="totalPieces">🧱 Meiste Steine</button>
+          <button class="pill" data-cat="totalSets">📦 Meiste Sets</button>
+          <button class="pill" data-cat="topSetVal">💎 Teuerstes Set</button>
+        </div>
+        <div class="league-split">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="font-weight:900; font-size:1.05rem;">🏆 Rangliste</div>
+              <button class="brick-btn sm secondary" id="addFriendBtn">＋ Freund</button>
+            </div>
+            <div class="podium" id="leaguePodium"></div>
+            <div id="leagueList"></div>
+          </div>
+
+          <div class="card share-canvas-wrap">
+            <div style="font-weight:900; font-size:1.05rem; width:100%;">📸 Deine Statistik-Karte</div>
+            <canvas id="shareCanvas" width="720" height="440"></canvas>
+            <button class="brick-btn blue" style="width:100%" id="shareCardBtn">📤 Statistik-Karte teilen</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile / Tablet Portrait Bottom Tab Bar -->
+<nav class="tabbar">
+  <button class="tab-item active" data-tab="cockpit"><span class="ico">🏆</span>Schatz</button>
+  <button class="tab-item" data-tab="collection"><span class="ico">📦</span>Sammlung</button>
+  <button class="fab-add" id="mobileAddBtn" aria-label="Neues Set">＋</button>
+  <button class="tab-item" data-tab="friends"><span class="ico">🤝</span>Freunde</button>
+</nav>
+
+<!-- SET ADD / EDIT SHEET -->
+<div class="overlay" id="setModal">
+  <div class="sheet" id="setSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title" id="setModalTitle">Neues LEGO-Set</div>
+      <button class="icon-btn" onclick="closeModal('setModal')">✕</button>
+    </div>
+    <form id="setForm">
+      <input type="hidden" id="fId" />
+      <div class="form-grid">
+        <div class="field full">
+          <label>Set-Nummer (z. B. 70749 oder 21188)</label>
+          <div class="lookup-row">
+            <input type="text" id="fNumber" required placeholder="Set-Nummer eingeben..." inputmode="numeric" />
+            <button type="button" class="brick-btn sm blue" id="lookupBtn">🔍 Suchen</button>
+          </div>
+          <div class="lookup-badge" id="lookupBadge"></div>
+        </div>
+        <div class="field full">
+          <label>Set-Name</label>
+          <input type="text" id="fName" required placeholder="z. B. Tempel der Anacondrai" />
+        </div>
+        <div class="field">
+          <label>Themenwelt</label>
+          <select id="fTheme">
+            <option>Ninjago</option>
+            <option>Minecraft</option>
+            <option>Technic</option>
+            <option>City</option>
+            <option>Star Wars</option>
+            <option>Creator</option>
+            <option>Harry Potter</option>
+            <option>Speed Champions</option>
+            <option>Sonstige</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Teilezahl</label>
+          <input type="number" id="fPieces" min="0" value="0" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label>Kaufpreis / UVP (€)</label>
+          <input type="number" id="fPurchase" min="0" step="0.01" placeholder="z. B. 49.99" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label>Zustand</label>
+          <select id="fCondition">
+            <option value="misb">Ungeöffnet (OVP) ~110%</option>
+            <option value="complete_box">Komplett + OVP ~85%</option>
+            <option value="complete_no_box" selected>Komplett ohne OVP ~70%</option>
+            <option value="incomplete">Unvollständig ~45%</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Geschätzter Wiederverkaufswert (€)</label>
+          <div class="lookup-row">
+            <input type="number" id="fValue" min="0" step="0.5" required placeholder="z. B. 65" inputmode="decimal" />
+            <button type="button" class="brick-btn sm secondary" id="calcValueBtn">⚡ Richtwert</button>
+          </div>
+          <div class="price-links" id="priceLinks"></div>
+        </div>
+        <div class="field">
+          <label>Status</label>
+          <select id="fStatus">
+            <option value="active">Aktiv (im Spiel/Regal)</option>
+            <option value="ready_to_sell">Verkaufsbereit (Budget)</option>
+            <option value="sold">Verkauft</option>
+          </select>
+        </div>
+        <div class="field" id="soldPriceWrap" style="display:none;">
+          <label>Tatsächlicher Erlös (€)</label>
+          <input type="number" id="fSoldPrice" min="0" step="0.5" inputmode="decimal" />
+        </div>
+        <div class="field full">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox"
