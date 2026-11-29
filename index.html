@@ -22,7 +22,6 @@
       --shadow: 0 6px 20px rgba(0,0,0,0.08);
     }
 
-    /* Themes */
     [data-theme="classic"] {
       --bg: #F6F3EC;
       --surface: #FFFFFF;
@@ -34,7 +33,6 @@
       --primary-dark: #A80008;
       --accent: #FFD500;
       --accent-dark: #C9A400;
-      --accent-text: #1E1E24;
       --blue: #006CB7;
       --blue-dark: #004C82;
       --green: #00A650;
@@ -52,7 +50,6 @@
       --primary-dark: #B58600;
       --accent: #E02424;
       --accent-dark: #9B1616;
-      --accent-text: #FFFFFF;
       --blue: #3B82F6;
       --blue-dark: #1D4ED8;
       --green: #10B981;
@@ -70,7 +67,6 @@
       --primary-dark: #1F613C;
       --accent: #8B5A2B;
       --accent-dark: #5E3B1B;
-      --accent-text: #FFFFFF;
       --blue: #2563EB;
       --blue-dark: #1D4ED8;
       --green: #16A34A;
@@ -88,7 +84,6 @@
       --primary-dark: #004C82;
       --accent: #F59E0B;
       --accent-dark: #B45309;
-      --accent-text: #18202C;
       --blue: #006CB7;
       --blue-dark: #004C82;
       --green: #059669;
@@ -105,13 +100,11 @@
       overflow: hidden;
     }
 
-    /* LEGO Stud Pattern */
     .stud-bg {
       background-image: radial-gradient(circle at 12px 12px, var(--stud-color) 5px, transparent 5.5px);
       background-size: 24px 24px;
     }
 
-    /* App Shell */
     .app-shell {
       display: flex;
       height: 100dvh;
@@ -119,7 +112,6 @@
       overflow: hidden;
     }
 
-    /* Sidebar (Tablet Landscape >= 900px) */
     .sidebar {
       display: none;
       width: var(--sidebar-w);
@@ -157,7 +149,6 @@
     }
     .sidebar-spacer { flex: 1; }
 
-    /* Main Content */
     .main-area {
       flex: 1; display: flex; flex-direction: column;
       height: 100%; overflow: hidden; position: relative;
@@ -177,7 +168,7 @@
       width: 40px; height: 40px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--surface-2);
       color: var(--text); font-size: 1.15rem; cursor: pointer;
-      display: grid; place-items: center;
+      display: grid; place-items: center; flex-shrink: 0;
     }
 
     .scroll-view {
@@ -185,7 +176,6 @@
       padding: 18px 18px calc(var(--tabbar-h) + var(--safe-bottom) + 24px);
     }
 
-    /* Tactile 3D Brick Buttons */
     .brick-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: 12px 18px; border: none; border-radius: 14px;
@@ -211,18 +201,13 @@
     }
     .brick-btn.sm { padding: 8px 12px; font-size: 0.85rem; border-radius: 10px; }
 
-    /* Cards & Grids */
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 18px;
       box-shadow: var(--shadow);
     }
-    .bento-grid {
-      display: grid; grid-template-columns: 1fr; gap: 16px;
-    }
-    .kpi-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px;
-    }
+    .bento-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .kpi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
     .kpi-box {
       background: var(--surface-2); border-radius: var(--radius-sm);
       padding: 14px; border: 1px solid var(--border);
@@ -231,7 +216,6 @@
     .kpi-val { font-size: 1.55rem; font-weight: 900; margin-top: 4px; }
     .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
 
-    /* Treasure Hero */
     .hero-card {
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #fff; border: none; position: relative; overflow: hidden;
@@ -255,10 +239,7 @@
       transition: width 0.35s ease;
     }
 
-    /* Filter Bar */
-    .filter-bar {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center;
-    }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
     .search-input {
       flex: 1; min-width: 180px; padding: 11px 14px;
       border-radius: 12px; border: 1px solid var(--border);
@@ -273,10 +254,7 @@
     .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     [data-theme="ninjago"] .pill.active { color: #111521; }
 
-    /* Set Grid */
-    .sets-grid {
-      display: grid; grid-template-columns: 1fr; gap: 14px;
-    }
+    .sets-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
     .set-card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: var(--radius); overflow: hidden;
@@ -305,7 +283,6 @@
     .st-ready { background: #DCFCE7; color: #166534; }
     .st-sold { background: #FEF3C7; color: #92400E; }
 
-    /* Friends League */
     .league-split { display: grid; grid-template-columns: 1fr; gap: 16px; }
     .podium {
       display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
@@ -324,15 +301,9 @@
       margin-bottom: 8px; font-weight: 700;
     }
     .rank-row.me { border: 2px solid var(--primary); }
-    .share-canvas-wrap {
-      display: flex; flex-direction: column; align-items: center; gap: 12px;
-    }
-    #shareCanvas {
-      width: 100%; max-width: 360px; height: auto;
-      border-radius: 16px; box-shadow: var(--shadow);
-    }
+    .share-canvas-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    #shareCanvas { width: 100%; max-width: 360px; height: auto; border-radius: 16px; box-shadow: var(--shadow); }
 
-    /* Bottom Tab Bar (Portrait / Mobile) */
     .tabbar {
       position: fixed; left: 0; right: 0; bottom: 0;
       height: calc(var(--tabbar-h) + var(--safe-bottom));
@@ -359,7 +330,6 @@
     }
     [data-theme="ninjago"] .fab-add { color: #111521; }
 
-    /* Bottom Sheet (Mobile/Portrait) & Right Drawer (Tablet Landscape) */
     .overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.45);
       backdrop-filter: blur(3px); z-index: 50;
@@ -374,42 +344,51 @@
       overflow-y: auto; transform: translateY(100%); transition: transform 0.25s cubic-bezier(.2,.8,.2,1);
     }
     .overlay.open .sheet { transform: translateY(0); }
-    .sheet-handle {
-      width: 44px; height: 5px; border-radius: 99px;
-      background: var(--border); margin: 0 auto 14px;
-    }
-    .sheet-header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 14px;
-    }
+    .sheet-handle { width: 44px; height: 5px; border-radius: 99px; background: var(--border); margin: 0 auto 14px; }
+    .sheet-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .sheet-title { font-size: 1.2rem; font-weight: 900; }
 
-    /* Form Controls */
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; min-width: 0; }
     .field.full { grid-column: 1 / -1; }
     .field label { font-size: 0.82rem; font-weight: 800; color: var(--muted); }
     .field input, .field select, .field textarea {
+      width: 100%; min-width: 0;
       padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text);
       font-family: inherit; font-size: 0.96rem; font-weight: 600;
     }
-    .lookup-row { display: flex; gap: 8px; }
-    .lookup-row input { flex: 1; }
+
+    /* Fixed Lookup Row & Fuzzy Results */
+    .lookup-row { display: flex; gap: 8px; width: 100%; align-items: stretch; }
+    .lookup-row input { flex: 1; min-width: 0; }
+    .lookup-row button { flex-shrink: 0; }
+    .lookup-results {
+      margin-top: 8px; max-height: 220px; overflow-y: auto;
+      border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface); display: none;
+    }
+    .lookup-item {
+      padding: 10px 12px; border-bottom: 1px solid var(--border);
+      cursor: pointer; display: flex; justify-content: space-between;
+      align-items: center; gap: 8px;
+    }
+    .lookup-item:last-child { border-bottom: none; }
+    .lookup-item:hover, .lookup-item:active { background: var(--surface-2); }
+
     .lookup-badge {
       font-size: 0.8rem; font-weight: 700; padding: 6px 10px;
       border-radius: 8px; background: var(--surface-2); color: var(--muted);
       margin-top: 4px; display: none;
     }
     .lookup-badge.ok { display: block; background: #DCFCE7; color: #166534; }
-    .price-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .price-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
     .price-link {
       font-size: 0.8rem; font-weight: 800; text-decoration: none;
       padding: 6px 10px; border-radius: 8px;
       background: var(--surface-2); color: var(--blue); border: 1px solid var(--border);
     }
 
-    /* Toast */
     .toast {
       position: fixed; top: calc(var(--safe-top) + 14px); left: 50%;
       transform: translateX(-50%) translateY(-80px);
@@ -419,12 +398,9 @@
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
-    /* Tablet Portrait (>= 640px) */
     @media (min-width: 640px) {
       .sets-grid { grid-template-columns: repeat(2, 1fr); }
     }
-
-    /* Tablet Landscape (>= 900px) */
     @media (min-width: 900px) {
       .sidebar { display: flex; }
       .tabbar { display: none; }
@@ -433,7 +409,6 @@
       .bento-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
       .sets-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
       .league-split { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
-      /* Slide-over Drawer on Right */
       .overlay { align-items: stretch; justify-content: flex-end; }
       .sheet {
         max-width: 440px; max-height: 100dvh; height: 100dvh;
@@ -444,14 +419,12 @@
       .overlay.open .sheet { transform: translateX(0); }
       .sheet-handle { display: none; }
     }
-
     .hidden { display: none !important; }
   </style>
 </head>
 <body class="stud-bg">
 
 <div class="app-shell">
-  <!-- Tablet Landscape Sidebar -->
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-brick">🧱</div>
@@ -467,7 +440,6 @@
     <button class="nav-btn" id="sidebarSettingsBtn">⚙️ Einstellungen & Backup</button>
   </aside>
 
-  <!-- Main Content -->
   <div class="main-area">
     <header class="topbar">
       <div class="topbar-title">
@@ -576,7 +548,6 @@
   </div>
 </div>
 
-<!-- Mobile / Tablet Portrait Bottom Tab Bar -->
 <nav class="tabbar">
   <button class="tab-item active" data-tab="cockpit"><span class="ico">🏆</span>Schatz</button>
   <button class="tab-item" data-tab="collection"><span class="ico">📦</span>Sammlung</button>
@@ -596,11 +567,12 @@
       <input type="hidden" id="fId" />
       <div class="form-grid">
         <div class="field full">
-          <label>Set-Nummer (z. B. 70749 oder 21188)</label>
+          <label>Set-Nummer oder Name suchen (auch ähnlich / englisch)</label>
           <div class="lookup-row">
-            <input type="text" id="fNumber" required placeholder="Set-Nummer eingeben..." inputmode="numeric" />
-            <button type="button" class="brick-btn sm blue" id="lookupBtn">🔍 Suchen</button>
+            <input type="text" id="fNumber" required placeholder="z. B. 71786 oder Dragon..." />
+            <button type="button" class="brick-btn sm blue" id="lookupBtn">🔍</button>
           </div>
+          <div class="lookup-results" id="lookupResults"></div>
           <div class="lookup-badge" id="lookupBadge"></div>
         </div>
         <div class="field full">
@@ -759,7 +731,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// --- 1. BUILT-IN FALLBACK CATALOG (erweitert durch optionale catalog.json) ---
+// --- 1. FALLBACK CATALOG + EXTERNAL catalog.json ---
 let CATALOG = {
   "70749": ["Tempel der Anacondrai", "Ninjago", 2015, 529],
   "71741": ["Die Gärten von Ninjago City", "Ninjago", 2021, 5685],
@@ -777,7 +749,6 @@ let CATALOG = {
   "21275": ["Das TNT-Dschungelhaus", "Minecraft", 2025, 287],
   "21276": ["Der Creeper", "Minecraft", 2025, 665]
 };
-let catalogSource = "Basis-Katalog (" + Object.keys(CATALOG).length + " Sets)";
 
 const THEME_COLORS = {
   "Ninjago": "#D97706",
@@ -795,7 +766,7 @@ const COND_FACTORS = { misb: 1.1, complete_box: 0.85, complete_no_box: 0.7, inco
 const COND_LABELS = { misb: "OVP Neu", complete_box: "Komplett + OVP", complete_no_box: "Komplett", incomplete: "Unvollständig" };
 const THEMES_ORDER = ["classic", "ninjago", "minecraft", "slate"];
 
-// --- 2. STATE & STORAGE ---
+// --- 2. STATE ---
 const STORAGE_KEY = "brickschatz_state_v1";
 let state = loadState();
 let currentTab = "cockpit";
@@ -833,7 +804,6 @@ function generateAppIcon() {
   const ctx = c.getContext("2d");
   ctx.fillStyle = "#E3000B";
   ctx.fillRect(0, 0, 180, 180);
-  // 4 LEGO Studs
   [[50,50],[130,50],[50,130],[130,130]].forEach(([x,y]) => {
     ctx.beginPath(); ctx.arc(x, y+4, 24, 0, Math.PI*2);
     ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.fill();
@@ -849,17 +819,21 @@ function generateAppIcon() {
   document.getElementById("appleTouchIcon").href = c.toDataURL("image/png");
 }
 
-// --- 4. LOAD OPTIONAL catalog.json ---
+// --- 4. LOAD EXTERNAL catalog.json ---
 async function loadExternalCatalog() {
+  const statusEl = document.getElementById("catalogStatus");
   try {
-    const resp = await fetch("./catalog.json");
-    if (resp.ok) {
-      const data = await resp.json();
-      CATALOG = Object.assign(CATALOG, data);
-      catalogSource = "Voll-Katalog aktiv (" + Object.keys(CATALOG).length.toLocaleString("de-DE") + " Sets offline)";
+    const resp = await fetch("./catalog.json", { cache: "no-cache" });
+    if (!resp.ok) {
+      statusEl.textContent = `Basis-Katalog (${Object.keys(CATALOG).length} Sets) · catalog.json HTTP ${resp.status}`;
+      return;
     }
-  } catch (_) {}
-  document.getElementById("catalogStatus").textContent = catalogSource;
+    const data = await resp.json();
+    CATALOG = Object.assign(CATALOG, data);
+    statusEl.textContent = `Voll-Katalog aktiv (${Object.keys(CATALOG).length.toLocaleString("de-DE")} Sets offline)`;
+  } catch (err) {
+    statusEl.textContent = `Basis-Katalog (${Object.keys(CATALOG).length} Sets) · Offline/Ladefehler`;
+  }
 }
 
 // --- 5. CALCULATIONS ---
@@ -874,15 +848,7 @@ function getMyStats() {
   const totalPieces = activeOrReady.reduce((a, s) => a + (Number(s.pieces) || 0), 0);
   const topSetVal = activeOrReady.reduce((m, s) => Math.max(m, Number(s.estimatedValue) || 0), 0);
 
-  return {
-    totalSets: activeOrReady.length,
-    readyCount: ready.length,
-    totalPieces,
-    totalValue,
-    sellableValue,
-    soldValue,
-    topSetVal
-  };
+  return { totalSets: activeOrReady.length, readyCount: ready.length, totalPieces, totalValue, sellableValue, soldValue, topSetVal };
 }
 
 function getRank(totalValue, totalPieces) {
@@ -893,9 +859,7 @@ function getRank(totalValue, totalPieces) {
   return "🧱 Steine-Starter";
 }
 
-function fmtEur(n) {
-  return Math.round(n).toLocaleString("de-DE") + " €";
-}
+function fmtEur(n) { return Math.round(n).toLocaleString("de-DE") + " €"; }
 
 // --- 6. RENDERING ---
 function renderAll() {
@@ -910,9 +874,7 @@ function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
   const colors = { classic: "#E3000B", ninjago: "#111521", minecraft: "#2E8B57", slate: "#006CB7" };
   document.getElementById("metaThemeColor").content = colors[t] || "#E3000B";
-  document.querySelectorAll("[data-pick-theme]").forEach(b => {
-    b.classList.toggle("active", b.dataset.pickTheme === t);
-  });
+  document.querySelectorAll("[data-pick-theme]").forEach(b => b.classList.toggle("active", b.dataset.pickTheme === t));
 }
 
 function renderCockpit() {
@@ -930,28 +892,18 @@ function renderCockpit() {
   document.getElementById("kpiPieces").textContent = st.totalPieces.toLocaleString("de-DE") + " Steine";
   document.getElementById("kpiSetsCount").textContent = `${st.totalSets} Sets in der Sammlung`;
 
-  // Sleeping Treasures (Top 3 Active Sets by Value)
-  const sleeping = state.sets
-    .filter(s => s.status === "active")
-    .sort((a, b) => b.estimatedValue - a.estimatedValue)
-    .slice(0, 3);
-
+  const sleeping = state.sets.filter(s => s.status === "active").sort((a, b) => b.estimatedValue - a.estimatedValue).slice(0, 3);
   const sleepEl = document.getElementById("sleepingList");
-  if (!sleeping.length) {
-    sleepEl.innerHTML = `<div style="color:var(--muted); font-size:0.9rem;">Keine aktiven Sets vorhanden.</div>`;
-  } else {
-    sleepEl.innerHTML = sleeping.map(s => `
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px; background:var(--surface-2); border-radius:12px;">
-        <div style="min-width:0;">
-          <div style="font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.name)}</div>
-          <div style="font-size:0.8rem; color:var(--muted);">#${esc(s.setNumber)} · ${fmtEur(s.estimatedValue)}</div>
-        </div>
-        <button class="brick-btn sm green" onclick="quickSetStatus('${s.id}','ready_to_sell')">Freigeben</button>
+  sleepEl.innerHTML = sleeping.length ? sleeping.map(s => `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px; background:var(--surface-2); border-radius:12px;">
+      <div style="min-width:0;">
+        <div style="font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.name)}</div>
+        <div style="font-size:0.8rem; color:var(--muted);">#${esc(s.setNumber)} · ${fmtEur(s.estimatedValue)}</div>
       </div>
-    `).join("");
-  }
+      <button class="brick-btn sm green" onclick="quickSetStatus('${s.id}','ready_to_sell')">Freigeben</button>
+    </div>
+  `).join("") : `<div style="color:var(--muted); font-size:0.9rem;">Keine aktiven Sets vorhanden.</div>`;
 
-  // Theme Breakdown
   const byTheme = {};
   state.sets.filter(s => s.status !== "sold").forEach(s => {
     byTheme[s.theme] = (byTheme[s.theme] || 0) + (Number(s.estimatedValue) || 0);
@@ -972,9 +924,6 @@ function renderCockpit() {
 
 function renderCollection() {
   const q = document.getElementById("searchInput").value.trim().toLowerCase();
-  const thFilter = document.getElementById("themeFilter").value;
-
-  // Populate theme dropdown
   const themes = [...new Set(state.sets.map(s => s.theme))].sort();
   const tfEl = document.getElementById("themeFilter");
   const prev = tfEl.value;
@@ -1068,7 +1017,6 @@ function renderShareCard() {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 720, 440);
 
-  // Studs
   ctx.fillStyle = "rgba(255,255,255,0.08)";
   for (let x = 30; x < 720; x += 60) {
     for (let y = 30; y < 440; y += 60) {
@@ -1104,12 +1052,121 @@ function renderShareCard() {
   });
 }
 
-// --- 7. ACTIONS & MODALS ---
+// --- 7. FUZZY SEARCH & CATALOG LOOKUP ---
+function normText(s) {
+  return String(s || "")
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
+
+function editDist(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => i);
+  for (let j = 1; j <= b.length; j++) {
+    let prev = dp[0]; dp[0] = j;
+    for (let i = 1; i <= a.length; i++) {
+      const tmp = dp[i];
+      dp[i] = Math.min(dp[i] + 1, dp[i - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return dp[a.length];
+}
+
+function applyCatalogMatch(num) {
+  const [name, theme, year, parts] = CATALOG[num];
+  document.getElementById("fNumber").value = num;
+  document.getElementById("fName").value = name;
+  document.getElementById("fPieces").value = parts;
+  const sel = document.getElementById("fTheme");
+  const opt = [...sel.options].find(o => o.value.toLowerCase() === String(theme).toLowerCase());
+  sel.value = opt ? opt.value : "Sonstige";
+  document.getElementById("lookupResults").style.display = "none";
+  const badge = document.getElementById("lookupBadge");
+  badge.textContent = `✅ Übernommen: #${num} ${name} (${year}, ${parts} Teile)`;
+  badge.className = "lookup-badge ok";
+  updatePriceLinks(num);
+}
+
+function doLookup() {
+  const raw = document.getElementById("fNumber").value.trim();
+  const resEl = document.getElementById("lookupResults");
+  const badge = document.getElementById("lookupBadge");
+  updatePriceLinks(raw);
+
+  if (raw.length < 2) {
+    resEl.style.display = "none";
+    badge.style.display = "none";
+    return;
+  }
+
+  if (CATALOG[raw]) {
+    applyCatalogMatch(raw);
+    return;
+  }
+
+  const qNorm = normText(raw);
+  const qTokens = qNorm.split(" ").filter(Boolean);
+  const hits = [];
+
+  for (const [num, entry] of Object.entries(CATALOG)) {
+    const [name, theme, year, parts] = entry;
+    let score = 0;
+
+    if (num.startsWith(raw)) score += 500;
+    else if (num.includes(raw)) score += 200;
+
+    const hay = normText(name + " " + theme);
+    if (hay.includes(qNorm)) score += 150;
+
+    const hayWords = hay.split(" ");
+    let matchedTokens = 0;
+    for (const qt of qTokens) {
+      if (hay.includes(qt)) {
+        score += 60; matchedTokens++;
+      } else if (qt.length >= 4) {
+        const maxD = qt.length >= 7 ? 2 : 1;
+        if (hayWords.some(hw => editDist(qt, hw) <= maxD)) {
+          score += 30; matchedTokens++;
+        }
+      }
+    }
+
+    if (score > 0 && (matchedTokens > 0 || num.includes(raw))) {
+      hits.push({ num, name, theme, year, parts, score });
+    }
+  }
+
+  hits.sort((a, b) => b.score - a.score || b.year - a.year);
+  const top = hits.slice(0, 12);
+
+  if (!top.length) {
+    resEl.style.display = "none";
+    badge.textContent = "ℹ️ Kein Treffer – Tipp: Set-Nummer oder englische Namen testen (z. B. Dragon, Temple).";
+    badge.className = "lookup-badge";
+    badge.style.display = "block";
+    return;
+  }
+
+  badge.style.display = "none";
+  resEl.innerHTML = top.map(h => `
+    <div class="lookup-item" onclick="applyCatalogMatch('${esc(h.num)}')">
+      <div style="min-width:0;">
+        <div style="font-weight:800; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(h.name)}</div>
+        <div style="font-size:0.78rem; color:var(--muted);">#${esc(h.num)} · ${esc(h.theme)} · ${h.year}</div>
+      </div>
+      <div style="font-size:0.78rem; font-weight:800; flex-shrink:0;">🧱 ${h.parts}</div>
+    </div>
+  `).join("");
+  resEl.style.display = "block";
+}
+
+// --- 8. ACTIONS & MODALS ---
 function switchTab(tab) {
   currentTab = tab;
-  ["cockpit", "collection", "friends"].forEach(t => {
-    document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
-  });
+  ["cockpit", "collection", "friends"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab));
   document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   const titles = { cockpit: "Schatzkammer", collection: "Sammlung", friends: "Freunde-Liga" };
   document.getElementById("pageTitle").textContent = titles[tab];
@@ -1137,26 +1194,6 @@ function updatePriceLinks(num) {
   `;
 }
 
-function doLookup() {
-  const num = document.getElementById("fNumber").value.trim();
-  const badge = document.getElementById("lookupBadge");
-  updatePriceLinks(num);
-  if (CATALOG[num]) {
-    const [name, theme, year, parts] = CATALOG[num];
-    document.getElementById("fName").value = name;
-    document.getElementById("fPieces").value = parts;
-    const sel = document.getElementById("fTheme");
-    const opt = [...sel.options].find(o => o.value.toLowerCase() === theme.toLowerCase());
-    sel.value = opt ? opt.value : "Sonstige";
-    badge.textContent = `✅ Gefunden: ${name} (${year}, ${parts} Teile)`;
-    badge.className = "lookup-badge ok";
-  } else {
-    badge.textContent = "ℹ️ Nicht im Offline-Katalog – bitte Name & Teile manuell eintragen.";
-    badge.className = "lookup-badge";
-    badge.style.display = "block";
-  }
-}
-
 function openAddSet() {
   document.getElementById("setForm").reset();
   document.getElementById("fId").value = "";
@@ -1164,6 +1201,7 @@ function openAddSet() {
   document.getElementById("deleteSetBtn").classList.add("hidden");
   document.getElementById("soldPriceWrap").style.display = "none";
   document.getElementById("lookupBadge").style.display = "none";
+  document.getElementById("lookupResults").style.display = "none";
   updatePriceLinks("");
   openModal("setModal");
 }
@@ -1187,6 +1225,7 @@ function openEditSet(id) {
   document.getElementById("setModalTitle").textContent = "Set bearbeiten";
   document.getElementById("deleteSetBtn").classList.remove("hidden");
   document.getElementById("lookupBadge").style.display = "none";
+  document.getElementById("lookupResults").style.display = "none";
   updatePriceLinks(s.setNumber);
   openModal("setModal");
 }
@@ -1214,7 +1253,7 @@ function openEditFriend(id) {
   openModal("friendModal");
 }
 
-// --- 8. EXPORT / IMPORT & SHARE ---
+// --- 9. EXPORT / IMPORT & SHARE ---
 async function exportJson() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const file = new File([blob], `brickschatz-backup-${new Date().toISOString().slice(0,10)}.json`, { type: "application/json" });
@@ -1254,12 +1293,10 @@ function esc(str) {
   return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 
-// --- 9. SWIPE-DOWN TO CLOSE SHEETS (iOS) ---
+// --- 10. SWIPE-DOWN & EVENTS ---
 document.querySelectorAll(".sheet").forEach(sheet => {
   let startY = 0;
-  sheet.addEventListener("touchstart", e => {
-    if (sheet.scrollTop === 0) startY = e.touches[0].clientY;
-  }, { passive: true });
+  sheet.addEventListener("touchstart", e => { if (sheet.scrollTop === 0) startY = e.touches[0].clientY; }, { passive: true });
   sheet.addEventListener("touchend", e => {
     if (startY && e.changedTouches[0].clientY - startY > 90 && window.innerWidth < 900) {
       sheet.closest(".overlay").classList.remove("open");
@@ -1268,13 +1305,18 @@ document.querySelectorAll(".sheet").forEach(sheet => {
   }, { passive: true });
 });
 
-// --- 10. EVENT LISTENERS ---
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 document.getElementById("mobileAddBtn").addEventListener("click", openAddSet);
 document.getElementById("sidebarAddBtn").addEventListener("click", openAddSet);
 document.getElementById("addFriendBtn").addEventListener("click", openAddFriend);
 document.getElementById("lookupBtn").addEventListener("click", doLookup);
-document.getElementById("fNumber").addEventListener("input", e => updatePriceLinks(e.target.value));
+
+let lookupTimer = null;
+document.getElementById("fNumber").addEventListener("input", () => {
+  clearTimeout(lookupTimer);
+  lookupTimer = setTimeout(doLookup, 220);
+});
+
 document.getElementById("fStatus").addEventListener("change", e => {
   document.getElementById("soldPriceWrap").style.display = e.target.value === "sold" ? "flex" : "none";
 });
@@ -1304,9 +1346,7 @@ document.getElementById("setForm").addEventListener("submit", e => {
   };
   const idx = state.sets.findIndex(x => x.id === id);
   if (idx >= 0) state.sets[idx] = obj; else state.sets.unshift(obj);
-  saveState();
-  closeModal("setModal");
-  showToast("✅ Set gespeichert!");
+  saveState(); closeModal("setModal"); showToast("✅ Set gespeichert!");
 });
 
 document.getElementById("deleteSetBtn").addEventListener("click", () => {
@@ -1355,8 +1395,8 @@ document.getElementById("leaguePills").addEventListener("click", e => {
 });
 
 document.getElementById("themeCycleBtn").addEventListener("click", () => {
-  const next = THEMES_ORDER[(THEMES_ORDER.indexOf(state.theme) + 1) % THEMES_ORDER.length];
-  state.theme = next; saveState();
+  state.theme = THEMES_ORDER[(THEMES_ORDER.indexOf(state.theme) + 1) % THEMES_ORDER.length];
+  saveState();
 });
 
 const openSettings = () => {
@@ -1396,7 +1436,7 @@ document.querySelectorAll(".overlay").forEach(ov => {
   ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open"); });
 });
 
-// --- 11. INIT & SERVICE WORKER ---
+// --- 11. INIT ---
 generateAppIcon();
 renderAll();
 loadExternalCatalog();
